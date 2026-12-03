@@ -340,7 +340,7 @@ def get_attendance_records(filters: Filters) -> list[dict]:
 			(Attendance.docstatus == 1)
 			& (Attendance.company.isin(filters.companies))
 			& (attendance_date_condition)
-			& (Criterion.all(build_qb_match_conditions("Attendance")))
+			& Criterion.all(build_qb_match_conditions("Attendance"))
 		)
 	)
 
