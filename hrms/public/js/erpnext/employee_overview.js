@@ -49,6 +49,34 @@ hrms.EmployeeOverview = class EmployeeOverview {
 		"Expense Claim",
 		"Employee Advance",
 	];
+	static extensions = [];
+
+	/**
+	 * Lets other apps add to the overview. Methods are called with `this` set to the overview.
+	 *   transaction_types: ["DocType", ...]      added to Recent Transactions (needs the server hook too)
+	 *   status_theme: {Status: "color"}         badge colors for their statuses
+	 *   kpi_labels(): [label, ...]              placeholders for their top-row cards while loading
+	 *   kpi_cards(): [card, ...]                top-row stat cards, built from this.data
+	 *   pipeline_specs(pl): [spec, ...]         Pending Items tiles, same shape as pipeline_specs()
+	 */
+	static register(extension) {
+		this.extensions.push(extension);
+		for (const doctype of extension.transaction_types || []) {
+			if (!this.TRANSACTION_TYPES.includes(doctype)) this.TRANSACTION_TYPES.push(doctype);
+		}
+		Object.assign(this.STATUS_THEME, extension.status_theme || {});
+	}
+
+	extend(method, ...args) {
+		return hrms.EmployeeOverview.extensions.flatMap((ext) => {
+			try {
+				return ext[method]?.call(this, ...args) || [];
+			} catch (e) {
+				console.error(`Employee Overview: extension ${method} failed`, e);
+				return [];
+			}
+		});
+	}
 
 	constructor(frm) {
 		this.frm = frm;
@@ -289,7 +317,13 @@ hrms.EmployeeOverview = class EmployeeOverview {
 	}
 
 	render_position() {
-		const labels = [__("Gross Pay"), __("Net Pay"), __("Attendance"), __("Leave Balance")];
+		const labels = [
+			__("Gross Pay"),
+			__("Net Pay"),
+			__("Attendance"),
+			__("Leave Balance"),
+			...this.extend("kpi_labels"),
+		];
 		let items;
 		if (!this.overview || this.overview.loading) {
 			items = labels.map((label) => ({ label, loading: true }));
@@ -300,7 +334,12 @@ hrms.EmployeeOverview = class EmployeeOverview {
 				caption: __("Could not load overview"),
 			}));
 		} else {
-			items = [...this.pay_cards(), this.attendance_card(), this.leave_card()];
+			items = [
+				...this.pay_cards(),
+				this.attendance_card(),
+				this.leave_card(),
+				...this.extend("kpi_cards"),
+			];
 		}
 		items = items.filter(Boolean);
 		this.$position.toggle(!!items.length).empty().append(frappe.ui.stat_cards({ items }));
@@ -625,7 +664,7 @@ hrms.EmployeeOverview = class EmployeeOverview {
 				empty: __("Nothing outstanding"),
 				route: ["Employee Advance", { employee, docstatus: 1 }],
 			});
-		return specs;
+		return [...specs, ...this.extend("pipeline_specs", pl)];
 	}
 
 	show_state($panel, height, error_text, section) {

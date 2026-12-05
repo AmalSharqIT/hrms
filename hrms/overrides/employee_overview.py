@@ -39,12 +39,27 @@ def get_employee_overview(employee: str, period: str = "Current Fiscal Year"):
 		"errors": {},
 	}
 
-	for key, fn, args in (
+	sections = [
 		("pay", pay, (employee, company, from_date, to_date)),
 		("attendance", attendance, (employee, from_date, min(to_date, as_of))),
 		("leave", leave_balances, (employee, as_of)),
 		("pipeline", pipeline, (employee, company, payload["currency"])),
-	):
+	]
+
+	# other apps add sections with the `employee_overview_sections` hook: {key: "dotted.path"}
+	context = frappe._dict(
+		employee=employee,
+		company=company,
+		currency=payload["currency"],
+		from_date=from_date,
+		to_date=to_date,
+		as_of=as_of,
+	)
+	for key, methods in frappe.get_hooks("employee_overview_sections").items():
+		if key not in payload:
+			sections.append((key, frappe.get_attr(methods[-1]), (context,)))
+
+	for key, fn, args in sections:
 		try:
 			payload[key] = fn(*args)
 		except Exception:
@@ -293,15 +308,28 @@ def get_employee_transactions(employee: str, doc_type: str = "All", limit: int =
 	check_access(employee)
 
 	limit = min(cint(limit) or 20, 100)
-	wanted = [doc_type] if doc_type in TRANSACTION_TYPES else list(TRANSACTION_TYPES)
+	handlers = transaction_handlers()
+	wanted = [doc_type] if doc_type in handlers else list(handlers)
 
 	rows = []
 	for doctype in wanted:
 		if frappe.has_permission(doctype, "read"):
-			rows.extend(transaction_rows(doctype, employee, limit))
+			rows.extend(handlers[doctype](employee, limit))
 
 	rows.sort(key=lambda r: (r["date"], r["name"]), reverse=True)
 	return rows[:limit]
+
+
+def transaction_handlers():
+	"""Row builders by doctype. Other apps add theirs with the `employee_overview_transactions` hook:
+	{doctype: "dotted.path"}, called as fn(employee, limit) and returning rows shaped like transaction_rows."""
+	handlers = {
+		doctype: lambda employee, limit, doctype=doctype: transaction_rows(doctype, employee, limit)
+		for doctype in TRANSACTION_TYPES
+	}
+	for doctype, methods in frappe.get_hooks("employee_overview_transactions").items():
+		handlers.setdefault(doctype, frappe.get_attr(methods[-1]))
+	return handlers
 
 
 def transaction_rows(doctype, employee, limit):
@@ -378,8 +406,15 @@ def row_outstanding(doctype, row):
 @frappe.whitelist()
 def has_activity(employee: str):
 	check_access(employee)
-	return any(
+	if any(
 		frappe.has_permission(doctype, "read")
 		and frappe.get_list(doctype, filters={"employee": employee, "docstatus": ["!=", 2]}, limit=1)
 		for doctype in (*TRANSACTION_TYPES, "Attendance", "Leave Allocation")
+	):
+		return True
+
+	return any(
+		frappe.has_permission(doctype, "read") and handler(employee, 1)
+		for doctype, handler in transaction_handlers().items()
+		if doctype not in TRANSACTION_TYPES
 	)
