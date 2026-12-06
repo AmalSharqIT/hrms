@@ -1,4 +1,4 @@
-from functools import partial
+from erpriva.overrides.hr import employee_overview as erpriva
 
 import frappe
 from frappe import _
@@ -18,6 +18,11 @@ ATTENDANCE_STATUS = ("Present", "Work From Home", "Half Day", "On Leave", "Absen
 UNPAID_CLAIM_STATUS = ("Unpaid", "Partially Paid")
 UNPAID_ADVANCE_STATUS = ("Unpaid", "Partially Paid")
 TRANSACTION_TYPES = ("Salary Slip", "Leave Application", "Expense Claim", "Employee Advance")
+ERPRIVA_TRANSACTIONS = {
+	"Employee Loan": erpriva.loan_transactions,
+	"Employee Reward": erpriva.reward_transactions,
+	"Employee Warning and Penalty": erpriva.penalty_transactions,
+}
 
 
 @frappe.whitelist()
@@ -41,15 +46,7 @@ def get_employee_overview(employee: str, period: str = "Current Fiscal Year"):
 		"errors": {},
 	}
 
-	sections = [
-		("pay", pay, (employee, company, from_date, to_date)),
-		("attendance", attendance, (employee, from_date, min(to_date, as_of))),
-		("leave", leave_balances, (employee, as_of)),
-		("pipeline", pipeline, (employee, company, payload["currency"])),
-	]
-
-	# other apps add sections with the `employee_overview_sections` hook: {key: "dotted.path"}
-	context = frappe._dict(
+	ctx = frappe._dict(
 		employee=employee,
 		company=company,
 		currency=payload["currency"],
@@ -57,10 +54,16 @@ def get_employee_overview(employee: str, period: str = "Current Fiscal Year"):
 		to_date=to_date,
 		as_of=as_of,
 	)
-	for key, fn in hooked("employee_overview_sections").items():
-		sections.append((key, fn, (context,)))
-
-	for key, fn, args in sections:
+	for key, fn, args in (
+		("pay", pay, (employee, company, from_date, to_date)),
+		("attendance", attendance, (employee, from_date, min(to_date, as_of))),
+		("leave", leave_balances, (employee, as_of)),
+		("pipeline", pipeline, (employee, company, payload["currency"])),
+		("erpriva_loans", erpriva.loans, (ctx,)),
+		("erpriva_rewards", erpriva.rewards, (ctx,)),
+		("erpriva_discipline", erpriva.discipline, (ctx,)),
+		("erpriva_overtime", erpriva.overtime, (ctx,)),
+	):
 		try:
 			payload[key] = fn(*args)
 		except Exception:
@@ -309,28 +312,22 @@ def get_employee_transactions(employee: str, doc_type: str = "All", limit: int =
 	check_access(employee)
 
 	limit = min(cint(limit) or 20, 100)
-	# other apps add doctypes with the `employee_overview_transactions` hook: {doctype: "dotted.path"},
-	# called as fn(employee, limit) and returning rows shaped like transaction_rows
-	extra = hooked("employee_overview_transactions")
-	doctypes = [*TRANSACTION_TYPES, *extra]
+	doctypes = (*TRANSACTION_TYPES, *ERPRIVA_TRANSACTIONS)
 	wanted = [doc_type] if doc_type in doctypes else doctypes
 
 	rows = []
 	for doctype in wanted:
 		if frappe.has_permission(doctype, "read"):
-			fn = extra.get(doctype) or partial(transaction_rows, doctype)
-			rows.extend(fn(employee, limit))
+			rows.extend(transaction_rows(doctype, employee, limit))
 
 	rows.sort(key=lambda r: (r["date"], r["name"]), reverse=True)
 	return rows[:limit]
 
 
-def hooked(hook):
-	"""{key: function} from a dict hook, the last installed app winning."""
-	return {key: frappe.get_attr(methods[-1]) for key, methods in frappe.get_hooks(hook).items()}
-
-
 def transaction_rows(doctype, employee, limit):
+	if doctype in ERPRIVA_TRANSACTIONS:
+		return ERPRIVA_TRANSACTIONS[doctype](employee, limit)
+
 	fields = {
 		"Salary Slip": ["start_date as date", "base_net_pay as amount"],
 		"Leave Application": ["from_date as date", "total_leave_days as days", "docstatus"],
@@ -410,5 +407,5 @@ def has_activity(employee: str):
 		for doctype in (*TRANSACTION_TYPES, "Attendance", "Leave Allocation")
 	) or any(
 		frappe.has_permission(doctype, "read") and fn(employee, 1)
-		for doctype, fn in hooked("employee_overview_transactions").items()
+		for doctype, fn in ERPRIVA_TRANSACTIONS.items()
 	)

@@ -42,34 +42,22 @@ hrms.EmployeeOverview = class EmployeeOverview {
 		Returned: "gray",
 		"Partly Claimed and Returned": "gray",
 		Cancelled: "gray",
+		Sanctioned: "blue",
+		"Partly Paid": "orange",
+		"Partially Disbursed": "orange",
+		Disbursed: "blue",
+		Closed: "green",
+		"Closed - Exchange Difference": "green",
 	};
 	static TRANSACTION_TYPES = [
 		"Salary Slip",
 		"Leave Application",
 		"Expense Claim",
 		"Employee Advance",
+		"Employee Loan",
+		"Employee Reward",
+		"Employee Warning and Penalty",
 	];
-	static extensions = [];
-
-	/**
-	 * Lets other apps add to the overview. Methods run with `this` set to the overview:
-	 *   transaction_types: [doctype]  Recent Transactions types (rows come from the server hook)
-	 *   status_theme: {status: color} badge colors
-	 *   kpi_labels(): [label]         top-row placeholders while loading
-	 *   kpi_cards(): [card]           top-row cards, from this.data
-	 *   pipeline_specs(pl): [spec]    Pending Items tiles, like pipeline_specs()
-	 */
-	static register(extension) {
-		this.extensions.push(extension);
-		this.TRANSACTION_TYPES.push(...(extension.transaction_types || []));
-		Object.assign(this.STATUS_THEME, extension.status_theme);
-	}
-
-	extend(method, ...args) {
-		return hrms.EmployeeOverview.extensions.flatMap(
-			(ext) => ext[method]?.call(this, ...args) || [],
-		);
-	}
 
 	constructor(frm) {
 		this.frm = frm;
@@ -315,7 +303,7 @@ hrms.EmployeeOverview = class EmployeeOverview {
 			__("Net Pay"),
 			__("Attendance"),
 			__("Leave Balance"),
-			...this.extend("kpi_labels"),
+			...erpriva.employee_overview.kpi_labels(),
 		];
 		let items;
 		if (!this.overview || this.overview.loading) {
@@ -331,7 +319,7 @@ hrms.EmployeeOverview = class EmployeeOverview {
 				...this.pay_cards(),
 				this.attendance_card(),
 				this.leave_card(),
-				...this.extend("kpi_cards"),
+				...erpriva.employee_overview.kpi_cards.call(this),
 			];
 		}
 		items = items.filter(Boolean);
@@ -657,7 +645,7 @@ hrms.EmployeeOverview = class EmployeeOverview {
 				empty: __("Nothing outstanding"),
 				route: ["Employee Advance", { employee, docstatus: 1 }],
 			});
-		return [...specs, ...this.extend("pipeline_specs", pl)];
+		return [...specs, ...erpriva.employee_overview.pipeline_specs.call(this)];
 	}
 
 	show_state($panel, height, error_text, section) {
