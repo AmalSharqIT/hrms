@@ -52,30 +52,23 @@ hrms.EmployeeOverview = class EmployeeOverview {
 	static extensions = [];
 
 	/**
-	 * Lets other apps add to the overview. Methods are called with `this` set to the overview.
-	 *   transaction_types: ["DocType", ...]      added to Recent Transactions (needs the server hook too)
-	 *   status_theme: {Status: "color"}         badge colors for their statuses
-	 *   kpi_labels(): [label, ...]              placeholders for their top-row cards while loading
-	 *   kpi_cards(): [card, ...]                top-row stat cards, built from this.data
-	 *   pipeline_specs(pl): [spec, ...]         Pending Items tiles, same shape as pipeline_specs()
+	 * Lets other apps add to the overview. Methods run with `this` set to the overview:
+	 *   transaction_types: [doctype]  Recent Transactions types (rows come from the server hook)
+	 *   status_theme: {status: color} badge colors
+	 *   kpi_labels(): [label]         top-row placeholders while loading
+	 *   kpi_cards(): [card]           top-row cards, from this.data
+	 *   pipeline_specs(pl): [spec]    Pending Items tiles, like pipeline_specs()
 	 */
 	static register(extension) {
 		this.extensions.push(extension);
-		for (const doctype of extension.transaction_types || []) {
-			if (!this.TRANSACTION_TYPES.includes(doctype)) this.TRANSACTION_TYPES.push(doctype);
-		}
-		Object.assign(this.STATUS_THEME, extension.status_theme || {});
+		this.TRANSACTION_TYPES.push(...(extension.transaction_types || []));
+		Object.assign(this.STATUS_THEME, extension.status_theme);
 	}
 
 	extend(method, ...args) {
-		return hrms.EmployeeOverview.extensions.flatMap((ext) => {
-			try {
-				return ext[method]?.call(this, ...args) || [];
-			} catch (e) {
-				console.error(`Employee Overview: extension ${method} failed`, e);
-				return [];
-			}
-		});
+		return hrms.EmployeeOverview.extensions.flatMap(
+			(ext) => ext[method]?.call(this, ...args) || [],
+		);
 	}
 
 	constructor(frm) {
