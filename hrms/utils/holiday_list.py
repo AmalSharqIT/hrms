@@ -162,14 +162,17 @@ def get_holiday_list_ranges_for_employees(
 
 	employee_holiday_list_ranges = {}
 	for employee, company in employee_company_map.items():
-		employee_or_branch = effective_ranges.get(employee, []) or effective_ranges.get(
-			frappe.get_cached_value("Employee", employee, "branch"), []
-		)
+		branch = frappe.get_cached_value("Employee", employee, "branch")
+		employee_or_branch = effective_ranges.get(employee, []) or effective_ranges.get(branch, [])
 		ranges = fill_employee_holiday_list_date_gaps_with_company_holiday_list(
 			employee_or_branch, effective_ranges.get(company, []), start_date, end_date
 		)
 		ranges = fill_uncovered_dates_with_assigned_holiday_list(
-			ranges, employee_or_branch, assignments.get(company, []), start_date, end_date
+			ranges,
+			assignments.get(employee, []) or assignments.get(branch, []),
+			assignments.get(company, []),
+			start_date,
+			end_date,
 		)
 
 		if ranges:
