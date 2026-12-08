@@ -306,12 +306,13 @@ def get_base_attendance_query(filters):
 		elif field == "to_date":
 			query = query.where(attendance.attendance_date <= filters.to_date)
 		elif field == "branch":
-			Employee = frappe.qb.DocType("Employee")
-			query = (
-				query.join(Employee)
-				.on(Employee.name == attendance.employee)
-				.where(Employee.branch == filters.branch)
-			)
+			if filters.branch:
+				Employee = frappe.qb.DocType("Employee").as_("branch_employee")
+				query = (
+					query.join(Employee)
+					.on(Employee.name == attendance.employee)
+					.where(Employee.branch == filters.branch)
+				)
 		elif field in ["consider_grace_period", "include_attendance_without_checkins"]:
 			continue
 		elif field == "employment_type":
