@@ -4,7 +4,7 @@
  "docstatus": 0,
  "doctype": "Page",
  "idx": 0,
- "modified": "2026-10-30 15:59:53.229140",
+ "modified": "2026-12-04",
  "modified_by": "Administrator",
  "module": "HR",
  "name": "employee-profile",
@@ -12,13 +12,7 @@
  "page_name": "employee-profile",
  "roles": [
   {
-   "role": "HR User"
-  },
-  {
-   "role": "HR Manager"
-  },
-  {
-   "role": "Employee"
+   "role": "System Manager"
   }
  ],
  "script": null,
