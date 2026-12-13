@@ -368,7 +368,6 @@ def make_salary_slip(
 	print_format: str | None = None,
 	for_preview: int = 0,
 	lwp_days_corrected: float | None = None,
-	ignore_permissions: bool = False,
 ) -> str | Document:
 	return _make_salary_slip(
 		source_name,

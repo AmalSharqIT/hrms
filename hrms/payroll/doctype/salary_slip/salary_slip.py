@@ -371,7 +371,7 @@ class SalarySlip(TransactionBase):
 			struct = self.check_sal_struct()
 
 			if struct:
-				from hrms.payroll.doctype.salary_structure.salary_structure import make_salary_slip
+				from hrms.payroll.doctype.salary_structure.salary_structure import _make_salary_slip
 
 				timesheet_config = self._get_ssa_doc().get_timesheet_config()
 				self.salary_slip_based_on_timesheet = timesheet_config.based_on_timesheet
@@ -379,7 +379,7 @@ class SalarySlip(TransactionBase):
 					self._timesheet_component = timesheet_config.timesheet_component
 					self.set_time_sheet()
 					self.add_timesheet_earning_component(timesheet_config)
-				make_salary_slip(
+				_make_salary_slip(
 					self.salary_structure, self, ignore_permissions=self.flags.ignore_permissions or False
 				)
 
