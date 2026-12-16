@@ -14,7 +14,7 @@ from frappe import _
 from frappe.query_builder import Case
 from frappe.query_builder.functions import Coalesce, Count, Extract, Sum
 from frappe.utils import add_days, cint, cstr, formatdate, getdate
-from frappe.utils.nestedset import get_descendants_of
+from frappe.utils.nestedset import get_descendants_of, get_root_of
 
 from erpnext.accounts.utils import build_qb_match_conditions
 
@@ -349,7 +349,7 @@ def get_attendance_records(filters: Filters) -> list[dict]:
 
 	if filters.department or filters.branch or filters.status or filters.employment_type:
 		query = query.join(Employee).on(Attendance.employee == Employee.name)
-		if filters.department and filters.department != "All Departments":
+		if filters.department and filters.department != get_root_of("Department"):
 			query = query.where(Employee.department == filters.department)
 		if filters.branch:
 			query = query.where(Employee.branch == filters.branch)
@@ -405,7 +405,7 @@ def get_employee_related_details(filters: Filters) -> tuple[dict, list]:
 
 	if filters.employee:
 		query = query.where(Employee.name == filters.employee)
-	if filters.department and filters.department != "All Departments":
+	if filters.department and filters.department != get_root_of("Department"):
 		query = query.where(Employee.department == filters.department)
 	if filters.branch:
 		query = query.where(Employee.branch == filters.branch)
