@@ -121,6 +121,7 @@
    "default": "0",
    "fieldname": "half_day",
    "fieldtype": "Check",
+   "hidden": 1,
    "label": "Half Day"
   },
   {
@@ -261,7 +262,7 @@
  "is_submittable": 1,
  "links": [],
  "max_attachments": 3,
- "modified": "2026-10-05",
+ "modified": "2026-12-17",
  "modified_by": "Administrator",
  "module": "HR",
  "name": "Leave Application",
