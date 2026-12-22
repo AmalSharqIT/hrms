@@ -350,7 +350,7 @@ def update_data(data, filters):
 		update_early_exit(d, filters.consider_grace_period)
 
 		d.undertime_hours = None
-		if not is_holiday(d.employee, d.attendance_date, False):
+		if d.status not in ("Absent", "On Leave") and not is_holiday(d.employee, d.attendance_date, False):
 			d.undertime_hours = format_float_precision(max(get_shift_max_hours(d.shift) - d.working_hours, 0))
 		d.working_hours = format_float_precision(d.working_hours)
 		d.approved_overtime_hours = d.approved_overtime_hours or None
