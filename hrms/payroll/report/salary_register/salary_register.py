@@ -92,7 +92,7 @@ def execute(filters=None):
 					"total_deduction": (flt(ss.total_deduction) + flt(ss.total_loan_repayment))
 					* flt(ss.exchange_rate),
 					"net_pay": flt(ss.net_pay) * flt(ss.exchange_rate),
-					"thousands": floor(ss.net_pay % 5000) / 1000,
+					"thousands": floor(ss.net_pay % 5000 / 1000),
 				}
 			)
 
