@@ -17,6 +17,7 @@
   "salary_structure",
   "from_date",
   "income_tax_slab",
+  "employee_promotion",
   "column_break_11",
   "company",
   "payroll_payable_account",
@@ -171,6 +172,16 @@
    "hidden": 1,
    "label": "Income Tax Slab",
    "options": "Income Tax Slab"
+  },
+  {
+   "depends_on": "employee_promotion",
+   "fieldname": "employee_promotion",
+   "fieldtype": "Link",
+   "label": "Employee Promotion",
+   "no_copy": 1,
+   "options": "Employee Promotion",
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "depends_on": "eval:(doc.docstatus==1 || doc.salary_structure)",
@@ -334,7 +345,7 @@
  "icon": "user-check",
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-05",
+ "modified": "2026-11-17",
  "modified_by": "Administrator",
  "module": "Payroll",
  "name": "Salary Structure Assignment",
