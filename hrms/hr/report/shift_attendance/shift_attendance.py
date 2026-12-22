@@ -395,7 +395,7 @@ def update_late_entry(entry, consider_grace_period):
 			entry_grace_period = entry.late_entry_grace_period if entry.enable_late_entry_marking else 0
 			start_time = entry.shift_start + timedelta(minutes=entry_grace_period)
 			entry.late_entry_hrs = entry.in_time - start_time
-	elif entry.in_time and entry.in_time > entry.shift_start:
+	elif entry.in_time and entry.shift_start and entry.in_time > entry.shift_start:
 		entry.late_entry = 1
 		entry.late_entry_hrs = entry.in_time - entry.shift_start
 	if entry.late_entry_hrs:
@@ -408,7 +408,7 @@ def update_early_exit(entry, consider_grace_period):
 			exit_grace_period = entry.early_exit_grace_period if entry.enable_early_exit_marking else 0
 			end_time = entry.shift_end - timedelta(minutes=exit_grace_period)
 			entry.early_exit_hrs = end_time - entry.out_time
-	elif entry.out_time and entry.out_time < entry.shift_end:
+	elif entry.out_time and entry.shift_end and entry.out_time < entry.shift_end:
 		entry.early_exit = 1
 		entry.early_exit_hrs = entry.shift_end - entry.out_time
 	if entry.early_exit_hrs:
