@@ -24,6 +24,7 @@
   "currency",
   "amended_from",
   "section_break_7",
+  "calculate_component_amount_from",
   "base",
   "monthly_salary",
   "hourly_salary",
@@ -118,6 +119,14 @@
    "fieldtype": "Section Break"
   },
   {
+   "default": "Base and Variable",
+   "depends_on": "salary_structure",
+   "fieldname": "calculate_component_amount_from",
+   "fieldtype": "Select",
+   "label": "Calculate Component Amount From",
+   "options": "Base and Variable\nCTC"
+  },
+  {
    "fetch_from": "grade.default_base_pay",
    "fetch_if_empty": 1,
    "fieldname": "base",
@@ -125,7 +134,8 @@
    "label": "Base",
    "non_negative": 1,
    "options": "currency",
-   "permlevel": 1
+   "permlevel": 1,
+   "read_only_depends_on": "eval:doc.calculate_component_amount_from=='CTC'"
   },
   {
    "fieldname": "annual_gross_earning",
@@ -141,7 +151,9 @@
    "fieldtype": "Currency",
    "hidden": 1,
    "label": "Total Cost To Company (CTC)",
-   "read_only": 1
+   "mandatory_depends_on": "eval:doc.calculate_component_amount_from=='CTC'",
+   "options": "currency",
+   "read_only_depends_on": "eval:doc.docstatus!=0 || doc.calculate_component_amount_from!='CTC'"
   },
   {
    "fieldname": "column_break_9",
@@ -345,7 +357,7 @@
  "icon": "user-check",
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-17",
+ "modified": "2026-12-21",
  "modified_by": "Administrator",
  "module": "Payroll",
  "name": "Salary Structure Assignment",
