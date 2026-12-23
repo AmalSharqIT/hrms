@@ -5,7 +5,7 @@
  "doctype": "Page",
  "idx": 0,
  "island": "hrms.organizational_chart",
- "modified": "2026-12-04 12:00:00.000000",
+ "modified": "2026-12-04",
  "modified_by": "Administrator",
  "module": "HR",
  "name": "organizational-chart",
@@ -17,9 +17,6 @@
   },
   {
    "role": "HR Manager"
-  },
-  {
-   "role": "Employee"
   }
  ],
  "script": null,
