@@ -156,6 +156,7 @@ CTC_ROLE_PERMISSIONS = {
 
 
 def restrict_employee_ctc():
+	return
 	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 
 	make_property_setter("Employee", "ctc", "permlevel", 1, "Int", validate_fields_for_doctype=False)
