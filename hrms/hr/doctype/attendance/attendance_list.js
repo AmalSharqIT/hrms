@@ -81,6 +81,15 @@ frappe.listview_settings["Attendance"] = {
 							fieldtype: "Link",
 							fieldname: "shift",
 							options: "Shift Type",
+							get_query: () => ({
+								query: "erpriva.overrides.hr.attendance.attendance.get_employee_shifts",
+								filters: {
+									employee: dialog.get_value("employee"),
+									attendance_date:
+										dialog.get_value("unmarked_days")[0] ||
+										dialog.get_value("from_date"),
+								},
+							}),
 							reqd: 1,
 						},
 
@@ -144,6 +153,7 @@ frappe.listview_settings["Attendance"] = {
 		dialog.set_df_property("time_period_section", "hidden", fields.employee.value ? 0 : 1);
 		dialog.set_df_property("days_section", "hidden", 1);
 		dialog.set_df_property("unmarked_days", "options", []);
+		dialog.set_value("shift", "");
 		dialog.no_unmarked_days_left = false;
 		fields.exclude_holidays.value = true;
 
