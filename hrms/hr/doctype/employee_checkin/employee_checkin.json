@@ -275,7 +275,7 @@
  ],
  "icon": "fingerprint-pattern",
  "links": [],
- "modified": "2026-10-31",
+ "modified": "2026-12-24",
  "modified_by": "Administrator",
  "module": "HR",
  "name": "Employee Checkin",
@@ -283,10 +283,12 @@
  "owner": "Administrator",
  "permissions": [
   {
+   "approve": 1,
    "create": 1,
    "delete": 1,
    "email": 1,
    "export": 1,
+   "full_approve": 1,
    "import": 1,
    "print": 1,
    "read": 1,
@@ -297,16 +299,12 @@
   },
   {
    "create": 1,
+   "full_approve": 1,
    "print": 1,
    "read": 1,
    "report": 1,
    "role": "HR User",
    "write": 1
-  },
-  {
-   "permlevel": 9,
-   "read": 1,
-   "role": "HR User"
   },
   {
    "create": 1,
@@ -334,11 +332,7 @@
    "write": 1
   },
   {
-   "read": 1,
-   "role": "Leave Approver"
-  },
-  {
-   "permlevel": 8,
+   "approve": 1,
    "read": 1,
    "role": "Leave Approver"
   }

@@ -1,0 +1,10 @@
+{
+  "creation": "2026-12-24",
+  "doc_type": "Salary Slip",
+  "doctype": "Permission Type",
+  "modified": "2026-12-24",
+  "modified_by": "Administrator",
+  "name": "salary_slip_access_all",
+  "owner": "Administrator",
+  "perm_type": "access_all"
+}

@@ -345,7 +345,7 @@
  "icon": "user-check",
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-17",
+ "modified": "2026-12-24",
  "modified_by": "Administrator",
  "module": "Payroll",
  "name": "Salary Structure Assignment",
@@ -353,6 +353,7 @@
  "owner": "Administrator",
  "permissions": [
   {
+   "access_all": 1,
    "amend": 1,
    "cancel": 1,
    "create": 1,
@@ -384,11 +385,7 @@
    "write": 1
   },
   {
-   "read": 1,
-   "role": "HR User"
-  },
-  {
-   "permlevel": 9,
+   "access_all": 1,
    "read": 1,
    "role": "HR User"
   },
@@ -398,11 +395,7 @@
    "select": 1
   },
   {
-   "read": 1,
-   "role": "HR User - Branch"
-  },
-  {
-   "permlevel": 9,
+   "access_all": 1,
    "read": 1,
    "role": "HR User - Branch"
   }
