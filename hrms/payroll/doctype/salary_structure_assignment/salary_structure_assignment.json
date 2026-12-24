@@ -130,6 +130,7 @@
   {
    "fieldname": "annual_gross_earning",
    "fieldtype": "Currency",
+   "hidden": 1,
    "label": "Annual Gross Earning",
    "options": "currency",
    "permlevel": 1,
@@ -139,6 +140,7 @@
    "allow_on_submit": 1,
    "fieldname": "ctc",
    "fieldtype": "Currency",
+   "hidden": 1,
    "label": "Total Cost To Company (CTC)",
    "permlevel": 1,
    "read_only": 1
