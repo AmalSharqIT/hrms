@@ -355,6 +355,7 @@
  "owner": "Administrator",
  "permissions": [
   {
+   "access_all": 1,
    "amend": 1,
    "cancel": 1,
    "create": 1,
@@ -386,11 +387,7 @@
    "write": 1
   },
   {
-   "read": 1,
-   "role": "HR User"
-  },
-  {
-   "permlevel": 9,
+   "access_all": 1,
    "read": 1,
    "role": "HR User"
   },
@@ -400,11 +397,7 @@
    "select": 1
   },
   {
-   "read": 1,
-   "role": "HR User - Branch"
-  },
-  {
-   "permlevel": 9,
+   "access_all": 1,
    "read": 1,
    "role": "HR User - Branch"
   }

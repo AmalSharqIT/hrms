@@ -1,0 +1,10 @@
+{
+  "creation": "2026-12-24",
+  "doc_type": "Employee Checkin",
+  "doctype": "Permission Type",
+  "modified": "2026-12-24",
+  "modified_by": "Administrator",
+  "name": "employee_checkin_approve",
+  "owner": "Administrator",
+  "perm_type": "approve"
+}

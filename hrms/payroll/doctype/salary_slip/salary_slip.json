@@ -867,13 +867,14 @@
  "idx": 9,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-05",
+ "modified": "2026-12-24",
  "modified_by": "Administrator",
  "module": "Payroll",
  "name": "Salary Slip",
  "owner": "Administrator",
  "permissions": [
   {
+   "access_all": 1,
    "create": 1,
    "print": 1,
    "read": 1,
@@ -883,11 +884,7 @@
    "write": 1
   },
   {
-   "permlevel": 9,
-   "read": 1,
-   "role": "HR Manager"
-  },
-  {
+   "access_all": 1,
    "amend": 1,
    "cancel": 1,
    "create": 1,
@@ -902,13 +899,9 @@
    "write": 1
   },
   {
+   "access_all": 1,
    "read": 1,
    "report": 1,
-   "role": "HR Manager - Branch"
-  },
-  {
-   "permlevel": 9,
-   "read": 1,
    "role": "HR Manager - Branch"
   }
  ],
