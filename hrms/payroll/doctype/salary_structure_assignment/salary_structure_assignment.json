@@ -24,7 +24,6 @@
   "currency",
   "amended_from",
   "section_break_7",
-  "calculate_component_amount_from",
   "base",
   "monthly_salary",
   "hourly_salary",
@@ -119,14 +118,6 @@
    "fieldtype": "Section Break"
   },
   {
-   "default": "Base and Variable",
-   "depends_on": "salary_structure",
-   "fieldname": "calculate_component_amount_from",
-   "fieldtype": "Select",
-   "label": "Calculate Component Amount From",
-   "options": "Base and Variable\nCTC"
-  },
-  {
    "fetch_from": "grade.default_base_pay",
    "fetch_if_empty": 1,
    "fieldname": "base",
@@ -134,8 +125,7 @@
    "label": "Base",
    "non_negative": 1,
    "options": "currency",
-   "permlevel": 1,
-   "read_only_depends_on": "eval:doc.calculate_component_amount_from=='CTC'"
+   "permlevel": 1
   },
   {
    "fieldname": "annual_gross_earning",
@@ -151,9 +141,7 @@
    "fieldtype": "Currency",
    "hidden": 1,
    "label": "Total Cost To Company (CTC)",
-   "mandatory_depends_on": "eval:doc.calculate_component_amount_from=='CTC'",
-   "options": "currency",
-   "read_only_depends_on": "eval:doc.docstatus!=0 || doc.calculate_component_amount_from!='CTC'"
+   "read_only": 1
   },
   {
    "fieldname": "column_break_9",
